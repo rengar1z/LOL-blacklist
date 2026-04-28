@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🙀</title>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}
+    body{margin:0;padding:20px;background:#0b132b;color:#fff}
+    h1{text-align:center;color:#ffcc00;margin-bottom:25px}
+    .topbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+    input,select,button{padding:10px;border:none;border-radius:8px}
+    input,select{width:200px}
+    button{cursor:pointer;font-weight:bold}
+    .add{background:#22c55e;color:#fff}.search{background:#3b82f6;color:#fff}
+    .container{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .tier{background:#1e293b;padding:15px;border-radius:14px;height:600px;overflow-y:auto}
+    .low{border:2px solid #ef4444}.god{border:2px solid #22c55e}
+    .player{background:#334155;padding:10px;margin:10px 0;border-radius:8px}
+    .tier h2{text-align:center;margin-top:0;}
+    .player-top{display:flex;justify-content:space-between;align-items:center}
+    .reason{font-size:13px;color:#cbd5e1;margin-top:5px}
+    .remove{background:crimson;color:#fff;padding:4px 10px}
+    .highlight{outline:2px solid yellow}
+  </style>
+</head>
+<body>
+<h1>LOL TROLL PLAYERS LIST</h1>
+<div class="topbar">
+<input id="playerName" placeholder="Tên người chơi">
+<input id="playerReason" placeholder="Lý do phá game">
+<select id="tierSelect">
+<option value="low">Low Tier</option>
+<option value="god">God Tier</option>
+</select>
+<button class="add" onclick="addPlayer()">Thêm Người Chơi</button>
+<input id="searchInput" placeholder="Search tên người chơi">
+<button class="search" onclick="searchPlayer()">Search</button>
+</div>
+<div class="container">
+<div class="tier low"><h2>LOW TIER 💀</h2><div id="lowList"></div></div>
+<div class="tier god"><h2>GOD TIER 👑</h2><div id="godList"></div></div>
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCTm81CtJ6mFAzKQ0yaR0cyTzDv09G47vk",
+  authDomain: "troll-fbf1b.firebaseapp.com",
+  databaseURL: "https://troll-fbf1b-default-rtdb.firebaseio.com",
+  projectId: "troll-fbf1b",
+  storageBucket: "troll-fbf1b.firebasestorage.app",
+  messagingSenderId: "625744390021",
+  appId: "1:625744390021:web:90470b30ef3aa2540fc6ec"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database().ref('players');
+
+function addPlayer(){
+ const name=document.getElementById('playerName').value.trim();
+ const reason=document.getElementById('playerReason').value.trim();
+ const tier=document.getElementById('tierSelect').value;
+ if(name===''){alert('Nhập tên');return;}
+ db.push({name,reason:reason||'Không ghi chú',tier});
+ document.getElementById('playerName').value='';
+ document.getElementById('playerReason').value='';
+}
+
+function removePlayer(id){ db.child(id).remove(); }
+
+db.on('value',snapshot=>{
+ const data=snapshot.val()||{};
+ document.getElementById('lowList').innerHTML='';
+ document.getElementById('godList').innerHTML='';
+ for(let id in data){
+   const p=data[id];
+   const html=`<div class="player"><div class="player-top"><span>${p.name}</span><button class="remove" onclick="removePlayer('${id}')">X</button></div><div class="reason">Lý do: ${p.reason}</div></div>`;
+   if(p.tier==='low') document.getElementById('lowList').innerHTML += html;
+   else document.getElementById('godList').innerHTML += html;
+ }
+});
+
+function searchPlayer(){
+ const keyword=document.getElementById('searchInput').value.toLowerCase().trim();
+ if(keyword===''){
+   alert('Vui lòng nhập tên người chơi cần search');
+   return;
+ }
+ document.querySelectorAll('.player').forEach(el=>el.classList.remove('highlight'));
+ let found=false;
+ document.querySelectorAll('.player').forEach(el=>{
+   const playerName = el.querySelector('span').innerText.toLowerCase().trim();
+   if(playerName.includes(keyword) && keyword.length >= 2){
+      el.classList.add('highlight');
+      found=true;
+   }
+ });
+ if(!found) alert('Không tìm thấy người chơi');
+}
+</script>
+</body>
+</html>
